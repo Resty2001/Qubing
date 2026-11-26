@@ -1,7 +1,10 @@
 [CmdletBinding()]
 param(
     [Parameter()]
-    [string]$UnityPath
+    [string]$UnityPath,
+
+    [Parameter()]
+    [string]$ProjectPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -9,6 +12,9 @@ $ErrorActionPreference = 'Stop'
 $RequiredUnityVersion = '6000.3.3f1'
 $ScriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ProjectRoot = [System.IO.Path]::GetFullPath((Join-Path $ScriptRoot '..'))
+if (-not [string]::IsNullOrWhiteSpace($ProjectPath)) {
+    $ProjectRoot = [System.IO.Path]::GetFullPath($ProjectPath)
+}
 $ResultsRoot = Join-Path $ProjectRoot 'TestResults'
 
 function Fail-QubingTests {
@@ -59,6 +65,9 @@ function Resolve-UnityExecutable {
 }
 
 function Assert-ProjectLayout {
+    if (-not (Test-Path -LiteralPath (Join-Path $ProjectRoot 'Assets\Scripts\Tests') -PathType Container)) {
+        throw 'Tests are archived outside Assets. Prepare a separate project with Research/scripts/prepare_unity_project.py, then pass -ProjectPath. See Research/README.md.'
+    }
     $requiredDirectories = @('Assets', 'Packages', 'ProjectSettings')
     foreach ($directory in $requiredDirectories) {
         $path = Join-Path $ProjectRoot $directory
@@ -161,7 +170,7 @@ function Read-TestResult {
     $inconclusive = Get-XmlIntegerAttribute -Element $root -Names @('inconclusive')
     $result = $root.GetAttribute('result')
     $passingResults = @('Passed', 'Pass', 'Success', 'Successful')
-    $passedOverall = $failed -eq 0 -and $passingResults -contains $result
+    $passedOverall = $total -gt 0 -and $failed -eq 0 -and $passingResults -contains $result
 
     return [pscustomobject]@{
         Total = $total

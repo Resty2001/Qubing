@@ -1,0 +1,13 @@
+{
+  "movedFiles": 34,
+  "remainingAssetsUnchangedAtMove": 157,
+  "archivedFileHashesVerified": true,
+  "restoredFileHashesVerified": true,
+  "assetsResearchAndTestsAbsent": true,
+  "powershellSyntaxPassed": true,
+  "testToolRejectsMissingTests": true,
+  "gitDiffWhitespaceCheckPassed": true,
+  "unityCompilationRun": false,
+  "unityTestsRun": false,
+  "gameplayOrInspectorChanged": false
+}

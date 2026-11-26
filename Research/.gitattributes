@@ -1,0 +1,2 @@
+# Preserve archived experiment and Unity metadata bytes, including original line endings.
+unity/** -text whitespace=-blank-at-eol,cr-at-eol
